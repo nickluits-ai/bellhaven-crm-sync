@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bellhaven CRM Sync</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1><a href="{{ url_for('queue') }}">Bellhaven CRM Sync · Review Queue</a></h1>
+  <p>{{ count.approved + count.rejected + count.applied }} of {{ total }} reviewed · {{ count.applied }} applied</p>
+</header>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>

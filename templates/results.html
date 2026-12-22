@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block main %}
+{% if proposals %}
+{% set done = proposals|selectattr('status', 'equalto', 'applied')|list|length %}
+<h2>{{ done }} of {{ proposals|length }} changes applied</h2>
+{% if done < proposals|length %}<p>The rest are still approved. Read the outcome, then apply again to retry, or undo them in the queue.</p>
+{% else %}<p>Search for an account id in the CRM browser to see its change.</p>{% endif %}
+<div class="scroll">
+<table class="rows">
+  <thead><tr><th>Facility</th><th>Category</th><th>Outcome</th><th>Account id</th></tr></thead>
+  {% for p in proposals %}
+  <tr><td>{{ facility(p) }}</td><td>{{ p.kind }}</td><td>{{ p.result }}</td>
+    <td>{% if p.new_id %}<code>{{ p.new_id }}</code> new<br>{% endif %}{% for id in p.link_old + p['update']|list %}<code>{{ id }}</code>{% if p.link_old %} old{% endif %}<br>{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p>Nothing has been applied yet.</p>
+{% endif %}
+<p class="actions"><a class="button" href="{{ url_for('queue') }}">Back to the queue</a></p>
+{% endblock %}

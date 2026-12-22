@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% macro apply_button(style) %}
+<form method="post" action="{{ url_for('apply') }}" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Applying, this can take a minute'">
+  <button class="{{ style }}">Apply {{ count.approved }} approved change{{ '' if count.approved == 1 else 's' }}</button>
+</form>
+{% endmacro %}
+
+{% block main %}
+{# What to do next. There is always exactly one main action. #}
+<section class="next">
+{% if total == 0 %}
+  <p>The queue is empty. Run <code>python3 pipeline.py</code> to look for changes, then reload this page.</p>
+{% elif count.pending %}
+  <p>{{ count.pending }} pending. Approve or reject each one. Nothing is written to the CRM until you apply.</p>
+  {% if count.approved %}{{ apply_button("") }}{% endif %}
+  {% if safe %}<a class="button" href="{{ url_for('approve_high') }}">Approve all high-confidence ({{ safe }})</a>{% endif %}
+{% elif count.approved %}
+  <p>Everything is reviewed. Applying writes the approved changes to the CRM.</p>
+  {{ apply_button("primary") }}
+{% else %}
+  <p>Nothing left to do. The next run of <code>python3 pipeline.py</code> adds any new changes here.</p>
+  {% if count.applied %}<a class="button" href="{{ url_for('results') }}">See last results</a>{% endif %}
+{% endif %}
+</section>
+
+{% if total %}
+<form class="filters" method="get">
+  <label>Status
+    <select name="status" onchange="this.form.submit()">
+      <option value="all">All ({{ total }})</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if chosen.status == s }}>{{ s|capitalize }} ({{ count[s] }})</option>{% endfor %}
+    </select></label>
+  <label>Category
+    <select name="kind" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for k in kinds %}<option {{ 'selected' if chosen.kind == k }}>{{ k }}</option>{% endfor %}
+    </select></label>
+  <label>Confidence
+    <select name="confidence" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for c in confidences %}<option {{ 'selected' if chosen.confidence == c }}>{{ c }}</option>{% endfor %}
+    </select></label>
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ chosen.q }}" placeholder="Facility, parent or account id"></label>
+  <button>Search</button>
+  {% if chosen.kind or chosen.confidence or chosen.q %}<a href="{{ url_for('queue') }}">Clear filters</a>{% endif %}
+</form>
+
+<div class="list">
+{% for p in proposals %}
+{% set next_key = loop.nextitem.key if loop.nextitem else (loop.previtem.key if loop.previtem else '') %}
+<article id="{{ p.key }}">
+  <div class="top">
+    <div>
+      <h2>{{ facility(p) }}</h2>
+      <p class="meta">{{ p.kind }} · {{ p.confidence }} confidence{% if p.status != 'pending' %} · {{ p.status|capitalize }}{% endif %}
+        {% if p.judgment %}<span class="tag">Needs your judgment</span>{% endif %}</p>
+      <p>{{ p.why[0] }}</p>
+      {% if p.reason %}<p class="meta">Your reason: {{ p.reason }}</p>{% endif %}
+      {% if p.result %}<p class="meta">{{ p.result }}</p>{% endif %}
+    </div>
+    {% if p.status != 'applied' %}
+    <form class="decide" method="post" action="{{ url_for('decide', key=p.key) }}">
+      <input type="hidden" name="back" value="{{ back }}">
+      <input type="hidden" name="next" value="{{ next_key if p.status == chosen.status else p.key }}">
+      {% if p.status == 'pending' %}
+      <button disabled hidden></button>{# Enter presses the first button. This one does nothing, so a typed reason can't approve. #}
+      <button class="primary" name="status" value="approved">Approve</button>
+      <button name="status" value="rejected">Reject</button>
+      <input name="reason" placeholder="Reason (optional)" aria-label="Reason (optional)">
+      {% elif not p.new_id %}
+      <button name="status" value="pending">Undo</button>
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+
+  {% for heading, account_id, rows in diffs(p) %}
+  <table class="diff">
+    <caption>{{ heading }} <code>{{ account_id }}</code></caption>
+    <thead><tr><th>Field</th>{% if heading != 'New account' %}<th>Before</th>{% endif %}<th>After</th></tr></thead>
+    {% for field, before, after in rows %}
+    <tr><th>{{ field }}</th>{% if heading != 'New account' %}<td>{% if before %}<del>{{ before }}</del>{% else %}<span class="none">empty</span>{% endif %}</td>{% endif %}<td><ins>{{ after }}</ins></td></tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+
+  <details{{ ' open' if p.judgment }}>
+    <summary>Evidence: website and CRM side by side</summary>
+    <ul>
+      {% for line in p.why[1:] %}<li>{{ line }}</li>{% endfor %}
+      {% for line in p.doubts %}{% if line != 'None found.' %}<li>Doubt: {{ line }}</li>{% endif %}{% endfor %}
+    </ul>
+    <div class="scroll">
+    <table class="evidence">
+      <thead><tr><th></th><th>{% if p.website %}<a href="{{ p.website.url }}" target="_blank" rel="noopener">Website</a>{% else %}Website{% endif %}</th>
+        {% for a in p.accounts %}<th>CRM{% if p.accounts|length > 1 %} {{ loop.index }}{% endif %}</th>{% endfor %}</tr></thead>
+      {% for label, site, values in evidence(p) %}
+      <tr><th>{{ label }}</th><td>{% if site %}{{ site }}{% elif loop.first and not p.website %}Not listed{% endif %}</td>{% for v in values %}<td>{{ v or 'none' }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </table>
+    </div>
+  </details>
+</article>
+{% else %}
+<p class="empty">Nothing matches these filters. <a href="{{ url_for('queue', status='all') }}">Show everything</a></p>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

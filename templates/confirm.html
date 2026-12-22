@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+{% if proposals %}
+<h2>Approve these {{ proposals|length }} changes?</h2>
+<p>They're all high confidence. Changes marked "Needs your judgment" aren't included. Nothing is written to the CRM until you apply.</p>
+<table class="rows">
+  <thead><tr><th>Facility</th><th>Category</th><th>Reason</th></tr></thead>
+  {% for p in proposals %}<tr><td>{{ facility(p) }}</td><td>{{ p.kind }}</td><td>{{ p.why[0] }}</td></tr>{% endfor %}
+</table>
+<form class="actions" method="post">
+  {% for p in proposals %}<input type="hidden" name="key" value="{{ p.key }}">{% endfor %}
+  <button class="primary">Approve {{ proposals|length }}</button>
+  <a class="button" href="{{ url_for('queue') }}">Cancel</a>
+</form>
+{% else %}
+<p>No high-confidence changes are pending. <a href="{{ url_for('queue') }}">Back to the queue</a></p>
+{% endif %}
+{% endblock %}

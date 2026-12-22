@@ -1,0 +1,31 @@
+# Looks for new changes once a day. It only saves proposals and never writes to the CRM.
+#
+# IMPORTANT: state.db must persist between runs. It holds every approve and
+# reject decision, and without it the job would propose rejected items again.
+# GitHub's machines start empty each time, so before turning this on, keep the
+# state in a shared database, or run the same job with cron on one machine:
+#   0 12 * * *  cd /path/to/project && python3 pipeline.py
+name: Daily Bellhaven sync
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # 12:00 UTC = 5 AM Mountain in winter, 6 AM in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest tests/test_match.py
+      # Restore state.db from shared storage here.
+      - run: python pipeline.py
+        env:
+          BH_TOKEN: ${{ secrets.BH_TOKEN }}
+      # Save state.db back to shared storage here.
