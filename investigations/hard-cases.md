@@ -241,9 +241,6 @@ Nick accepted all three recommendations. Each change still needs approval in the
 2. **Sandusky:** set only the CHOW link to Millstone's account.
 3. **Alliance and Coldwater:** Needs Review with a note.
 
-## Not covered yet
+## Everything else
 
-- The 16 matched locations, including four name differences: Sycamore Ridge, Ashland, Grove City and Dayton.
-- Renames: Chagrin Falls, Willow Creek and Chesterton.
-- Direct re-parents: Lima, Findlay and Zanesville.
-- Simple creates: Batavia and Carlisle. Neither has a CRM account with the same address, city, zip or phone.
+The other locations are in [remaining-locations.md](remaining-locations.md).

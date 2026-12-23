@@ -1,4 +1,4 @@
-# Investigation Rules (DRAFT, not yet settled)
+# Investigation Rules
 
 Nothing becomes a proposal unless it passes these rules. Earlier notes and
 expected outcomes are claims to test, not evidence.
@@ -67,6 +67,6 @@ These settle how each case is proposed. Each change still needs approval in the 
 
 - An account with `chow_current_account` or `duplicate_of_account` filled in is resolved. Don't flag it again as a duplicate, wrong parent or missing from the site.
 
-## Open decisions
+## Before the schedule goes live
 
-- Schedule: local cron, or GitHub Actions with saved decisions?
+- `state.db` must persist between runs. Move it to shared storage, or run the job with cron on one machine.
