@@ -8,9 +8,10 @@
 name: Daily Bellhaven sync
 
 on:
-  schedule:
-    - cron: "0 12 * * *"   # 12:00 UTC = 5 AM Mountain in winter, 6 AM in summer
   workflow_dispatch:
+  # The daily schedule is off on purpose. To turn it on, uncomment these lines:
+  # schedule:
+  #   - cron: "0 12 * * *"   # 12:00 UTC = 5 AM Mountain in winter, 6 AM in summer
 
 permissions:
   contents: read
