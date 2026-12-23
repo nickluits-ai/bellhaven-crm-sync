@@ -15,7 +15,7 @@ expected outcomes are claims to test, not evidence.
 
 | Decision | Required evidence | Never enough alone |
 |---|---|---|
-| Same facility | Same street number, street, city and state, plus zip | Name, city, phone or zip |
+| Same facility | Same street number, street, city and state (a different zip is flagged, not a blocker) | Name, city, phone or zip |
 | Address conflict (typo, PO Box) | Exact name + city + state, no competing account, human review | A similar name |
 | Duplicate | Same facility, with every account at that address compared | Similar names |
 | Wrong parent | Facility is on Bellhaven's site and the address matches | "Bellhaven" in the name, or a Harborview/Cedar Trail parent |
